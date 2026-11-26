@@ -13,7 +13,6 @@
             --apk-green: #10b981;
             --apk-hover: #059669;
             --like-pink: #ec4899;
-            --like-hover: #db2777;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -190,7 +189,6 @@
             cursor: not-allowed;
         }
 
-        /* Tarayıcıda Oyun Oynama Penceresi (Modal) */
         .modal {
             display: none;
             position: fixed;
@@ -248,7 +246,6 @@
             background-color: #000;
         }
 
-        /* Yorum Penceresi */
         .comment-modal {
             display: none;
             position: fixed;
@@ -384,7 +381,6 @@
         <div class="games-grid" id="gamesContainer"></div>
     </div>
 
-    <!-- Oyun Oynama Ekranı -->
     <div class="modal" id="gameModal">
         <div class="modal-header">
             <span class="modal-title" id="modalGameTitle">Oyun Yükleniyor...</span>
@@ -396,7 +392,6 @@
         <iframe id="gameIframe" class="game-frame" src="" allowfullscreen></iframe>
     </div>
 
-    <!-- Yorum Penceresi -->
     <div class="comment-modal" id="commentModal">
         <div class="comment-box">
             <div class="comment-header">
@@ -418,7 +413,7 @@
 
     <script>
         // ==========================================
-        // SADECE BU LİSTEYİ DÜZENLEYEREK OYUN EKLE
+        // TOPLAM 2 OYUN LİSTESİ
         // ==========================================
         const OYUNLARIM = [
             {
@@ -428,12 +423,17 @@
                 resim: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=600&q=80",
                 webLink: "oyunlar/net-kafe-apk-v3.html",
                 apkLink: "oyunlar/net-cafe-tycoon.apk"
+            },
+            {
+                id: "balik-adasi",
+                baslik: "Balık Adası",
+                aciklama: "Adada hayatta kal, balık tut, tüccarda sat ve tekne anahtarını alıp kaç.",
+                resim: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
+                webLink: "oyunlar/balik-adasi-pc.html",
+                apkLink: "oyunlar/balik-adasi.apk"
             }
         ];
 
-        // ==========================================
-        // BEĞENİ VE YORUM SİSTEMİ
-        // ==========================================
         const STORAGE_KEY = "oyun_merkezi_sosyal_v1";
         let aktifYorumOyunuIndex = null;
 
@@ -458,162 +458,4 @@
         }
 
         function begeniDegistir(index) {
-            const oyun = OYUNLARIM[index];
-            const tumVeri = sosyalVeriOku();
-            const veri = tumVeri[oyun.id] || { likes: 0, liked: false, comments: [] };
-
-            if (veri.liked) {
-                veri.likes = Math.max(0, veri.likes - 1);
-                veri.liked = false;
-            } else {
-                veri.likes += 1;
-                veri.liked = true;
-            }
-
-            tumVeri[oyun.id] = veri;
-            sosyalVeriYaz(tumVeri);
-            oyunlariListele();
-        }
-
-        function yorumlariAc(index) {
-            aktifYorumOyunuIndex = index;
-            const oyun = OYUNLARIM[index];
-            document.getElementById("commentModalTitle").innerText = `${oyun.baslik} - Yorumlar`;
-            yorumListesiniCiz();
-            document.getElementById("commentModal").classList.add("active");
-            document.getElementById("commentText").focus();
-        }
-
-        function yorumlariKapat() {
-            document.getElementById("commentModal").classList.remove("active");
-            aktifYorumOyunuIndex = null;
-        }
-
-        function yorumListesiniCiz() {
-            const listEl = document.getElementById("commentList");
-            if (aktifYorumOyunuIndex === null) return;
-
-            const oyun = OYUNLARIM[aktifYorumOyunuIndex];
-            const veri = oyunSosyalGetir(oyun.id);
-
-            if (!veri.comments.length) {
-                listEl.innerHTML = `<div class="empty-comments">Henüz yorum yapılmamış. İlk yorumu sen bırak!</div>`;
-                return;
-            }
-
-            listEl.innerHTML = veri.comments.map(c => `
-                <div class="comment-item">
-                    <div class="comment-meta">
-                        <span class="comment-author">${metinTemizle(c.author)}</span>
-                        <span>${metinTemizle(c.date)}</span>
-                    </div>
-                    <div class="comment-text">${metinTemizle(c.text)}</div>
-                </div>
-            `).join("");
-        }
-
-        function yorumEkle(e) {
-            e.preventDefault();
-            if (aktifYorumOyunuIndex === null) return;
-
-            const authorInput = document.getElementById("commentAuthor");
-            const textInput = document.getElementById("commentText");
-
-            const author = authorInput.value.trim() || "Oyuncu";
-            const text = textInput.value.trim();
-            if (!text) return;
-
-            const oyun = OYUNLARIM[aktifYorumOyunuIndex];
-            const tumVeri = sosyalVeriOku();
-            const veri = tumVeri[oyun.id] || { likes: 0, liked: false, comments: [] };
-
-            veri.comments.unshift({
-                author,
-                text,
-                date: new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" })
-            });
-
-            tumVeri[oyun.id] = veri;
-            sosyalVeriYaz(tumVeri);
-
-            textInput.value = "";
-            yorumListesiniCiz();
-            oyunlariListele();
-        }
-
-        function metinTemizle(str) {
-            const div = document.createElement("div");
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // ==========================================
-        // LİSTELEME VE OYUN PENCERESİ KONTROLLERİ
-        // ==========================================
-        const container = document.getElementById('gamesContainer');
-        const modal = document.getElementById('gameModal');
-        const iframe = document.getElementById('gameIframe');
-        const modalTitle = document.getElementById('modalGameTitle');
-
-        function oyunlariListele() {
-            container.innerHTML = "";
-            OYUNLARIM.forEach((oyun, index) => {
-                const sosyal = oyunSosyalGetir(oyun.id);
-
-                const webBtn = oyun.webLink
-                    ? `<button class="btn btn-play" onclick="oyunuAc(${index})">▶ Tarayıcıda Oyna</button>`
-                    : `<button class="btn btn-disabled" disabled>Web Sürümü Yok</button>`;
-
-                const apkBtn = oyun.apkLink
-                    ? `<a href="${oyun.apkLink}" download class="btn btn-apk">⬇ APK İndir</a>`
-                    : `<button class="btn btn-disabled" disabled>APK Yok</button>`;
-
-                const card = `
-                    <div class="game-card">
-                        <img src="${oyun.resim}" alt="${metinTemizle(oyun.baslik)}" class="game-thumb">
-                        <div class="game-info">
-                            <div class="game-title">${metinTemizle(oyun.baslik)}</div>
-                            <div class="game-desc">${metinTemizle(oyun.aciklama)}</div>
-                            <div class="social-bar">
-                                <button class="btn-social btn-like ${sosyal.liked ? 'liked' : ''}" onclick="begeniDegistir(${index})">
-                                    ${sosyal.liked ? '♥' : '♡'} Beğen <span>(${sosyal.likes})</span>
-                                </button>
-                                <button class="btn-social" onclick="yorumlariAc(${index})">
-                                    💬 Yorumlar <span>(${sosyal.comments.length})</span>
-                                </button>
-                            </div>
-                            <div class="btn-group">
-                                ${webBtn}
-                                ${apkBtn}
-                            </div>
-                        </div>
-                    </div>
-                `;
-                container.innerHTML += card;
-            });
-        }
-
-        function oyunuAc(index) {
-            const oyun = OYUNLARIM[index];
-            modalTitle.innerText = oyun.baslik;
-            iframe.src = oyun.webLink;
-            modal.classList.add('active');
-        }
-
-        function oyunuKapat() {
-            modal.classList.remove('active');
-            iframe.src = "";
-        }
-
-        function tamEkranYap() {
-            if (iframe.requestFullscreen) {
-                iframe.requestFullscreen();
-            } else if (iframe.webkitRequestFullscreen) {
-                iframe.webkitRequestFullscreen();
-            }
-        }
-
-        oyunlariListele();
-    </script>
-</body>
-</html>
+            const oyun = OYUNLARIM[index
