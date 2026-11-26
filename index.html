@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyun Atölyesi | Web & APK Oyun Portalı</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --apk-green: #10b981;
+            --apk-hover: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            color: #60a5fa;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent);
+        }
+
+        .game-thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #020617;
+        }
+
+        .game-info {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 1.25rem;
+            flex: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.7rem 0.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-play {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-play:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-apk {
+            background-color: var(--apk-green);
+            color: white;
+        }
+
+        .btn-apk:hover {
+            background-color: var(--apk-hover);
+        }
+
+        .btn-disabled {
+            background-color: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Tarayıcıda Oyun Oynama Penceresi (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-header {
+            background-color: #1e293b;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .modal-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .modal-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-close, .btn-fullscreen {
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-fullscreen {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-close {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #000;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮 OYUN MERKEZİM</h1>
+        <p>Kendi geliştirdiğim oyunları ister tarayıcıda hemen oyna, ister Android cihazına APK olarak indir!</p>
+    </header>
+
+    <div class="container">
+        <div class="games-grid" id="gamesContainer">
+            <!-- Oyun kartları JavaScript ile buraya otomatik eklenecek -->
+        </div>
+    </div>
+
+    <!-- Oyun Oynama Ekranı -->
+    <div class="modal" id="gameModal">
+        <div class="modal-header">
+            <span class="modal-title" id="modalGameTitle">Oyun Yükleniyor...</span>
+            <div class="modal-controls">
+                <button class="btn-fullscreen" onclick="tamEkranYap()">⛶ Tam Ekran</button>
+                <button class="btn-close" onclick="oyunuKapat()">✖ Kapat</button>
+            </div>
+        </div>
+        <iframe id="gameIframe" class="game-frame" src="" allowfullscreen></iframe>
+    </div>
+
+    <footer>
+        © 2026 Tüm Oyunlar Geliştiriciye Aittir • GitHub Pages ile Barındırılmaktadır
+    </footer>
+
+    <script>
+        // ==========================================
+        // SADECE BU LİSTEYİ DÜZENLEYEREK OYUN EKLE
+        // ==========================================
+        const OYUNLARIM = [
+            {
+                baslik: "Örnek Yarış Oyunu",
+                aciklama: "Mod
