@@ -12,6 +12,8 @@
             --accent-hover: #2563eb;
             --apk-green: #10b981;
             --apk-hover: #059669;
+            --like-pink: #ec4899;
+            --like-hover: #db2777;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -60,7 +62,7 @@
 
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
             gap: 1.5rem;
         }
 
@@ -104,8 +106,42 @@
             color: var(--text-muted);
             font-size: 0.9rem;
             line-height: 1.4;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1rem;
             flex: 1;
+        }
+
+        .social-bar {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .btn-social {
+            flex: 1;
+            padding: 0.5rem 0.6rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-social:hover {
+            border-color: #64748b;
+            background-color: #162033;
+        }
+
+        .btn-like.liked {
+            background-color: rgba(236, 72, 153, 0.18);
+            border-color: var(--like-pink);
+            color: #f472b6;
         }
 
         .btn-group {
@@ -212,6 +248,122 @@
             background-color: #000;
         }
 
+        /* Yorum Penceresi */
+        .comment-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .comment-modal.active {
+            display: flex;
+        }
+
+        .comment-box {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .comment-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .comment-list {
+            padding: 1rem 1.25rem;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .comment-item {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .comment-author {
+            color: #60a5fa;
+            font-weight: 700;
+        }
+
+        .comment-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .comment-form {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            background-color: #162033;
+        }
+
+        .comment-input, .comment-textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .comment-textarea {
+            resize: vertical;
+            min-height: 68px;
+        }
+
+        .btn-submit-comment {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.65rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-submit-comment:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .empty-comments {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+
         footer {
             text-align: center;
             padding: 1.5rem;
@@ -229,9 +381,7 @@
     </header>
 
     <div class="container">
-        <div class="games-grid" id="gamesContainer">
-            <!-- Oyun kartları JavaScript ile buraya otomatik eklenecek -->
-        </div>
+        <div class="games-grid" id="gamesContainer"></div>
     </div>
 
     <!-- Oyun Oynama Ekranı -->
@@ -246,6 +396,22 @@
         <iframe id="gameIframe" class="game-frame" src="" allowfullscreen></iframe>
     </div>
 
+    <!-- Yorum Penceresi -->
+    <div class="comment-modal" id="commentModal">
+        <div class="comment-box">
+            <div class="comment-header">
+                <span class="modal-title" id="commentModalTitle">Yorumlar</span>
+                <button class="btn-close" onclick="yorumlariKapat()">✖</button>
+            </div>
+            <div class="comment-list" id="commentList"></div>
+            <form class="comment-form" id="commentForm" onsubmit="yorumEkle(event)">
+                <input type="text" id="commentAuthor" class="comment-input" placeholder="Adın veya takma adın (isteğe bağlı)" maxlength="30">
+                <textarea id="commentText" class="comment-textarea" placeholder="Oyun hakkındaki yorumunu yaz..." maxlength="300" required></textarea>
+                <button type="submit" class="btn-submit-comment">Yorum Gönder</button>
+            </form>
+        </div>
+    </div>
+
     <footer>
         © 2026 Tüm Oyunlar Geliştiriciye Aittir • GitHub Pages ile Barındırılmaktadır
     </footer>
@@ -256,5 +422,198 @@
         // ==========================================
         const OYUNLARIM = [
             {
-                baslik: "Örnek Yarış Oyunu",
-                aciklama: "Mod
+                id: "net-cafe-tycoon",
+                baslik: "Net Cafe Tycoon",
+                aciklama: "Kendi net kafeni kur, masaları ve sistemleri yöneterek kazancını büyüt.",
+                resim: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=600&q=80",
+                webLink: "oyunlar/net-kafe-apk-v3.html",
+                apkLink: "oyunlar/net-cafe-tycoon.apk"
+            }
+        ];
+
+        // ==========================================
+        // BEĞENİ VE YORUM SİSTEMİ
+        // ==========================================
+        const STORAGE_KEY = "oyun_merkezi_sosyal_v1";
+        let aktifYorumOyunuIndex = null;
+
+        function sosyalVeriOku() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function sosyalVeriYaz(veri) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(veri));
+        }
+
+        function oyunSosyalGetir(oyunId) {
+            const tumVeri = sosyalVeriOku();
+            if (!tumVeri[oyunId]) {
+                tumVeri[oyunId] = { likes: 0, liked: false, comments: [] };
+            }
+            return tumVeri[oyunId];
+        }
+
+        function begeniDegistir(index) {
+            const oyun = OYUNLARIM[index];
+            const tumVeri = sosyalVeriOku();
+            const veri = tumVeri[oyun.id] || { likes: 0, liked: false, comments: [] };
+
+            if (veri.liked) {
+                veri.likes = Math.max(0, veri.likes - 1);
+                veri.liked = false;
+            } else {
+                veri.likes += 1;
+                veri.liked = true;
+            }
+
+            tumVeri[oyun.id] = veri;
+            sosyalVeriYaz(tumVeri);
+            oyunlariListele();
+        }
+
+        function yorumlariAc(index) {
+            aktifYorumOyunuIndex = index;
+            const oyun = OYUNLARIM[index];
+            document.getElementById("commentModalTitle").innerText = `${oyun.baslik} - Yorumlar`;
+            yorumListesiniCiz();
+            document.getElementById("commentModal").classList.add("active");
+            document.getElementById("commentText").focus();
+        }
+
+        function yorumlariKapat() {
+            document.getElementById("commentModal").classList.remove("active");
+            aktifYorumOyunuIndex = null;
+        }
+
+        function yorumListesiniCiz() {
+            const listEl = document.getElementById("commentList");
+            if (aktifYorumOyunuIndex === null) return;
+
+            const oyun = OYUNLARIM[aktifYorumOyunuIndex];
+            const veri = oyunSosyalGetir(oyun.id);
+
+            if (!veri.comments.length) {
+                listEl.innerHTML = `<div class="empty-comments">Henüz yorum yapılmamış. İlk yorumu sen bırak!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = veri.comments.map(c => `
+                <div class="comment-item">
+                    <div class="comment-meta">
+                        <span class="comment-author">${metinTemizle(c.author)}</span>
+                        <span>${metinTemizle(c.date)}</span>
+                    </div>
+                    <div class="comment-text">${metinTemizle(c.text)}</div>
+                </div>
+            `).join("");
+        }
+
+        function yorumEkle(e) {
+            e.preventDefault();
+            if (aktifYorumOyunuIndex === null) return;
+
+            const authorInput = document.getElementById("commentAuthor");
+            const textInput = document.getElementById("commentText");
+
+            const author = authorInput.value.trim() || "Oyuncu";
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            const oyun = OYUNLARIM[aktifYorumOyunuIndex];
+            const tumVeri = sosyalVeriOku();
+            const veri = tumVeri[oyun.id] || { likes: 0, liked: false, comments: [] };
+
+            veri.comments.unshift({
+                author,
+                text,
+                date: new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" })
+            });
+
+            tumVeri[oyun.id] = veri;
+            sosyalVeriYaz(tumVeri);
+
+            textInput.value = "";
+            yorumListesiniCiz();
+            oyunlariListele();
+        }
+
+        function metinTemizle(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // LİSTELEME VE OYUN PENCERESİ KONTROLLERİ
+        // ==========================================
+        const container = document.getElementById('gamesContainer');
+        const modal = document.getElementById('gameModal');
+        const iframe = document.getElementById('gameIframe');
+        const modalTitle = document.getElementById('modalGameTitle');
+
+        function oyunlariListele() {
+            container.innerHTML = "";
+            OYUNLARIM.forEach((oyun, index) => {
+                const sosyal = oyunSosyalGetir(oyun.id);
+
+                const webBtn = oyun.webLink
+                    ? `<button class="btn btn-play" onclick="oyunuAc(${index})">▶ Tarayıcıda Oyna</button>`
+                    : `<button class="btn btn-disabled" disabled>Web Sürümü Yok</button>`;
+
+                const apkBtn = oyun.apkLink
+                    ? `<a href="${oyun.apkLink}" download class="btn btn-apk">⬇ APK İndir</a>`
+                    : `<button class="btn btn-disabled" disabled>APK Yok</button>`;
+
+                const card = `
+                    <div class="game-card">
+                        <img src="${oyun.resim}" alt="${metinTemizle(oyun.baslik)}" class="game-thumb">
+                        <div class="game-info">
+                            <div class="game-title">${metinTemizle(oyun.baslik)}</div>
+                            <div class="game-desc">${metinTemizle(oyun.aciklama)}</div>
+                            <div class="social-bar">
+                                <button class="btn-social btn-like ${sosyal.liked ? 'liked' : ''}" onclick="begeniDegistir(${index})">
+                                    ${sosyal.liked ? '♥' : '♡'} Beğen <span>(${sosyal.likes})</span>
+                                </button>
+                                <button class="btn-social" onclick="yorumlariAc(${index})">
+                                    💬 Yorumlar <span>(${sosyal.comments.length})</span>
+                                </button>
+                            </div>
+                            <div class="btn-group">
+                                ${webBtn}
+                                ${apkBtn}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function oyunuAc(index) {
+            const oyun = OYUNLARIM[index];
+            modalTitle.innerText = oyun.baslik;
+            iframe.src = oyun.webLink;
+            modal.classList.add('active');
+        }
+
+        function oyunuKapat() {
+            modal.classList.remove('active');
+            iframe.src = "";
+        }
+
+        function tamEkranYap() {
+            if (iframe.requestFullscreen) {
+                iframe.requestFullscreen();
+            } else if (iframe.webkitRequestFullscreen) {
+                iframe.webkitRequestFullscreen();
+            }
+        }
+
+        oyunlariListele();
+    </script>
+</body>
+</html>
